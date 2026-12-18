@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Sparkles, Loader2, ArrowLeft } from "lucide-react";
+import { LegalConsentCheckbox } from "@/components/legal/LegalConsentCheckbox";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -29,8 +29,8 @@ export default function SignupPage() {
       return;
     }
 
-    if (!termsAccepted) {
-      toast.error("Please accept the terms of service");
+    if (!acceptedTerms) {
+      toast.error("Please accept the Terms of Service and Privacy Policy to continue.");
       return;
     }
 
@@ -40,7 +40,11 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        data: {
+          full_name: fullName,
+          accepted_terms_version: "2026-10-31",
+          accepted_terms_at: new Date().toISOString(),
+        },
       },
     });
 
@@ -139,28 +143,10 @@ export default function SignupPage() {
                 />
               </div>
 
-              <div className="flex items-start gap-2 pt-1">
-                <Checkbox
-                  id="terms"
-                  checked={termsAccepted}
-                  onCheckedChange={(checked) =>
-                    setTermsAccepted(checked as boolean)
-                  }
-                />
-                <Label
-                  htmlFor="terms"
-                  className="text-sm text-zinc-400 leading-tight cursor-pointer"
-                >
-                  I agree to the{" "}
-                  <Link href="#" className="text-violet-400 hover:text-violet-300">
-                    Terms of Service
-                  </Link>{" "}
-                  and{" "}
-                  <Link href="#" className="text-violet-400 hover:text-violet-300">
-                    Privacy Policy
-                  </Link>
-                </Label>
-              </div>
+              <LegalConsentCheckbox
+                checked={acceptedTerms}
+                onChange={setAcceptedTerms}
+              />
 
               <Button
                 type="submit"
